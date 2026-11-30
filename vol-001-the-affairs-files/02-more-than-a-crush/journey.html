@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Membership Journey Simulator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e8;color:#171717;font-family:Arial,sans-serif}
+header,main,footer{padding:28px 6%}
+header{background:#751d30;color:#f4f0e8}
+h1{font-family:Georgia,serif;font-size:clamp(40px,8vw,90px);line-height:1;margin:24px 0}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
+.panel{border:2px solid #171717;padding:24px;box-shadow:5px 5px #171717}
+label{display:block;margin:16px 0 6px;font-weight:bold}
+input,select,button{font:inherit}
+input,select{width:100%;padding:12px;border:1px solid #171717;background:white;color:#171717}
+button{background:#751d30;color:white;padding:14px 20px;border:0;cursor:pointer;margin-top:20px}
+.step{padding:16px;border-left:5px solid #751d30;background:white;margin:12px 0}
+.exit{border-color:#53732c;background:#e3eacb}
+small{line-height:1.5}
+a{color:#751d30}
+:focus-visible{outline:3px solid #244ccb;outline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+<small>INBOX AFFAIRS. / CASE STUDY 002</small>
+<h1>more than a crush.</h1>
+<p>Lifecycle marketing and membership acquisition.</p>
+</header>
+<main>
+<h2>Behind the affair.</h2>
+<p>Explore how consent, membership status and purchase events change a fan's automated email journey.</p>
+<div class="grid">
+<section class="panel">
+<h2>Fan profile</h2>
+<form id="simulator">
+<label for="name">First name</label>
+<input id="name" placeholder="Optional">
+<label for="consent">Marketing consent</label>
+<select id="consent">
+<option value="yes">Opted in</option>
+<option value="no">Not opted in</option>
+</select>
+<label for="member">Existing member?</label>
+<select id="member">
+<option value="no">No</option>
+<option value="yes">Yes</option>
+</select>
+<label for="purchase">Purchase behavior</label>
+<select id="purchase">
+<option value="none">No purchase</option>
+<option value="welcome">Purchased after welcome</option>
+<option value="benefits">Purchased after benefits email</option>
+<option value="reminder">Purchased after reminder</option>
+</select>
+<button type="submit">Simulate journey</button>
+</form>
+</section>
+<section class="panel">
+<h2>Journey output</h2>
+<div id="output" aria-live="polite"></div>
+</section>
+</div>
+<h2>Campaign measurement</h2>
+<p><strong>Primary KPI:</strong> membership purchases divided by eligible journey entrants.</p>
+<p><strong>Secondary KPIs:</strong> unique click rate, unsubscribe rate and time to conversion.</p>
+<p><strong>Safeguards:</strong> consent rechecks before each send, purchase suppression, duplicate-entry prevention and a maximum of three acquisition emails per journey.</p>
+<p><small>This is a browser-based logic simulation, not a live Iterable implementation. It does not collect or transmit personal data.</small></p>
+</main>
+<footer>
+<a href="email.html">View email creative</a>
+<br><br>
+<a href="../../index.html">Back to Inbox Affairs</a>
+</footer>
+<script>
+const form = document.getElementById('simulator');
+const output = document.getElementById('output');
+
+function addStep(title, detail, exit=false){
+  const box = document.createElement('div');
+  box.className = exit ? 'step exit' : 'step';
+  const heading = document.createElement('strong');
+  heading.textContent = title;
+  const body = document.createElement('p');
+  body.textContent = detail;
+  box.append(heading,body);
+  output.append(box);
+}
+
+function simulate(event){
+  if(event) event.preventDefault();
+  output.replaceChildren();
+
+  const name = document.getElementById('name').value.trim() || 'fan';
+  const consent = document.getElementById('consent').value;
+  const member = document.getElementById('member').value;
+  const purchase = document.getElementById('purchase').value;
+
+  if(consent === 'no'){
+    addStep('Suppressed','No marketing consent. No acquisition emails sent.',true);
+    return;
+  }
+
+  if(member === 'yes'){
+    addStep('Exit acquisition','Existing member. Exclude from acquisition campaign.',true);
+    return;
+  }
+
+  addStep('Day 0 / Welcome','Hey '+name+'! Ready to make it official?');
+
+  if(purchase === 'welcome'){
+    addStep('Conversion detected','Exit acquisition. Eligible for member onboarding.',true);
+    return;
+  }
+
+  addStep('Day 2 / Membership benefits','Show the value of becoming a member.');
+
+  if(purchase === 'benefits'){
+    addStep('Conversion detected','Suppress reminder and exit acquisition.',true);
+    return;
+  }
+
+  addStep('Day 5 / Final reminder','One last invitation to explore membership.');
+
+  if(purchase === 'reminder'){
+    addStep('Conversion detected','Exit acquisition and route to onboarding.',true);
+  }else{
+    addStep('Journey complete','No purchase. Stop acquisition sends.',true);
+  }
+}
+
+form.addEventListener('submit',simulate);
+simulate();
+</script>
+</body>
+</html>
