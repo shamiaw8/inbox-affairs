@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Read Receipts | Campaign Intelligence</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e8;color:#171717;font-family:Arial,sans-serif}
+header,main,footer{padding:30px 6%}
+header{background:#171717;color:#f4f0e8}
+h1{font-size:clamp(55px,12vw,145px);line-height:.85;letter-spacing:-.06em;margin:30px 0}
+h2{font-size:28px;letter-spacing:-1px}
+p{line-height:1.6}
+.accent{color:#a9bf55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}
+.kpi{border:2px solid;padding:22px;background:#a9bf55;box-shadow:4px 4px #171717}
+.kpi strong{display:block;font-size:clamp(24px,4vw,42px);margin-top:12px}
+.panel{border:2px solid;padding:24px;margin:26px 0;background:white}
+.toolbar{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:24px 0}
+label{display:block;font-weight:bold;margin-bottom:8px}
+select,input,button{font:inherit;padding:12px}
+select,input{border:1px solid;background:white;color:#171717;max-width:100%}
+button{background:#171717;color:white;border:0;cursor:pointer}
+.track{height:20px;background:#e8e5df;margin:8px 0 18px}
+.bar{height:100%;background:#a9bf55}
+.revenue .bar{background:#f33d86}
+.barlabel{display:flex;justify-content:space-between;gap:12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{text-align:left;padding:14px;border-bottom:1px solid #ccc}
+th{background:#171717;color:white}
+.notice{border-left:5px solid #751d30;padding:14px;background:#f5b9d0}
+a{color:#751d30}
+:focus-visible{outline:3px solid #244ccb;outline-offset:3px}
+</style>
+</head>
+<body>
+<header>
+<small>INBOX AFFAIRS. / THE INTELLIGENCE EDIT / 005</small>
+<h1>read<br>receipts<span class="accent">.</span></h1>
+<p>Feelings are temporary. Data is forever.</p>
+</header>
+
+<main>
+<div class="notice">
+<strong>Synthetic data demonstration.</strong>
+All campaign metrics are fictional and intended to demonstrate analytical methods.
+</div>
+
+<div class="toolbar">
+<div>
+<label for="campaign">Campaign filter</label>
+<select id="campaign">
+<option value="all">All campaigns</option>
+</select>
+</div>
+<button id="export">Export filtered CSV</button>
+</div>
+
+<h2>Performance overview.</h2>
+<div class="grid" id="kpis" aria-live="polite"></div>
+
+<section class="panel">
+<h2>The conversion funnel.</h2>
+<p>Each stage is expressed as a percentage of delivered emails.</p>
+<div id="funnel"></div>
+</section>
+
+<section class="panel revenue">
+<h2>Follow the money.</h2>
+<p>Simulated attributed revenue by campaign.</p>
+<div id="revenue"></div>
+</section>
+
+<section class="panel">
+<h2>The receipts.</h2>
+<div class="tablewrap">
+<table>
+<thead>
+<tr>
+<th scope="col">Campaign</th>
+<th scope="col">Delivered</th>
+<th scope="col">Open rate</th>
+<th scope="col">Click rate</th>
+<th scope="col">Conversions</th>
+<th scope="col">Revenue</th>
+</tr>
+</thead>
+<tbody id="report"></tbody>
+</table>
+</div>
+</section>
+
+<section class="panel">
+<h2>Love at first click.</h2>
+<p>A/B test: compare two subject lines using unique click rate.</p>
+
+<div class="grid">
+<div>
+<h3>Variant A</h3>
+<p>Ready to make it official?</p>
+<label for="aSize">Delivered</label>
+<input id="aSize" type="number" min="1" max="10000000" step="1" value="4000">
+<label for="aClicks">Unique clicks</label>
+<input id="aClicks" type="number" min="0" step="1" value="200">
+</div>
+
+<div>
+<h3>Variant B</h3>
+<p>Your seat is waiting.</p>
+<label for="bSize">Delivered</label>
+<input id="bSize" type="number" min="1" max="10000000" step="1" value="4000">
+<label for="bClicks">Unique clicks</label>
+<input id="bClicks" type="number" min="0" step="1" value="240">
+</div>
+</div>
+
+<p><button id="compare">Analyze experiment</button></p>
+<div id="experiment" aria-live="polite"></div>
+<p><small>Exploratory two-sided proportion z-test at a 5% significance level. Assumes independent, randomized groups and adequate sample sizes. No adjustment for repeated testing.</small></p>
+</section>
+
+<section class="panel">
+<h2>Metric methodology.</h2>
+<p><strong>Delivery rate:</strong> delivered / sent.</p>
+<p><strong>Open rate:</strong> unique opens / delivered.</p>
+<p><strong>Click rate:</strong> unique clicks / delivered.</p>
+<p><strong>Conversion rate:</strong> conversions / delivered.</p>
+<p><strong>Unsubscribe rate:</strong> unsubscribes / delivered.</p>
+<p><strong>Revenue per delivered email:</strong> attributed revenue / delivered.</p>
+<p>Aggregated rates use summed numerators and denominators, not an average of campaign percentages.</p>
+<p>Open rates can be distorted by privacy protections and automated activity. Clicks and conversions are stronger behavioral indicators, though they also require validation.</p>
+<p>Revenue is illustrative, not independently verified attribution or incremental revenue.</p>
+</section>
+</main>
+
+<footer>
+<p>Independent analytics portfolio demonstration.</p>
+<a href="campaigns.csv" download>Download complete dataset</a>
+<br><br>
+<a href="../../index.html">Back to Inbox Affairs</a>
+</footer>
+
+<script>
+const data = [{"name": "game on.", "category": "Sports", "sent": 12000, "delivered": 11760, "opens": 4704, "clicks": 588, "conversions": 118, "revenue": 5900, "unsubscribes": 24}, {"name": "more than a crush.", "category": "Membership", "sent": 8500, "delivered": 8330, "opens": 3749, "clicks": 500, "conversions": 75, "revenue": 18750, "unsubscribes": 17}, {"name": "kiss & sell.", "category": "Ecommerce", "sent": 15000, "delivered": 14700, "opens": 6174, "clicks": 882, "conversions": 176, "revenue": 7744, "unsubscribes": 44}, {"name": "after hours.", "category": "Entertainment", "sent": 20000, "delivered": 19600, "opens": 8232, "clicks": 1176, "conversions": 235, "revenue": 23500, "unsubscribes": 39}];
+const el = id => document.getElementById(id);
+const num = n => n.toLocaleString('en-US');
+const money = n => n.toLocaleString('en-US',{
+  style:'currency',currency:'USD'
+});
+const pct = (a,b) => b ? (a/b*100).toFixed(2)+'%' : 'N/A';
+
+data.forEach(d=>{
+  const option = document.createElement('option');
+  option.value = d.name;
+  option.textContent = d.name;
+  el('campaign').append(option);
+});
+
+function selected(){
+  const value = el('campaign').value;
+  return data.filter(d=>value==='all'||d.name===value);
+}
+
+function addKpi(label,value){
+  const card = document.createElement('article');
+  card.className = 'kpi';
+  const caption = document.createElement('span');
+  caption.textContent = label;
+  const amount = document.createElement('strong');
+  amount.textContent = value;
+  card.append(caption,amount);
+  el('kpis').append(card);
+}
+
+function addBar(parent,label,value,width){
+  const heading = document.createElement('div');
+  heading.className = 'barlabel';
+  const name = document.createElement('span');
+  const amount = document.createElement('strong');
+  name.textContent = label;
+  amount.textContent = value;
+  heading.append(name,amount);
+
+  const track = document.createElement('div');
+  track.className = 'track';
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  bar.style.width = Math.max(0,Math.min(100,width))+'%';
+  track.setAttribute('aria-hidden','true');
+  track.append(bar);
+  parent.append(heading,track);
+}
+
+function render(){
+  const rows = selected();
+  const sum = key => rows.reduce((s,d)=>s+d[key],0);
+
+  ['kpis','funnel','revenue','report'].forEach(
+    id=>el(id).replaceChildren()
+  );
+
+  addKpi('Emails delivered',num(sum('delivered')));
+  addKpi('Delivery rate',pct(sum('delivered'),sum('sent')));
+  addKpi('Unique open rate',pct(sum('opens'),sum('delivered')));
+  addKpi('Unique click rate',pct(sum('clicks'),sum('delivered')));
+  addKpi('Conversion rate',pct(sum('conversions'),sum('delivered')));
+  addKpi('Attributed revenue',money(sum('revenue')));
+  addKpi('Revenue per email',money(sum('revenue')/sum('delivered')));
+  addKpi('Unsubscribe rate',pct(sum('unsubscribes'),sum('delivered')));
+
+  [
+    ['Delivered','delivered'],
+    ['Opened','opens'],
+    ['Clicked','clicks'],
+    ['Converted','conversions']
+  ].forEach(([label,key])=>{
+    addBar(el('funnel'),label,
+      num(sum(key))+' / '+pct(sum(key),sum('delivered')),
+      sum(key)/sum('delivered')*100);
+  });
+
+  const maxRevenue = Math.max(...rows.map(d=>d.revenue));
+
+  rows.forEach(d=>{
+    addBar(el('revenue'),d.name,money(d.revenue),
+      maxRevenue ? d.revenue/maxRevenue*100 : 0);
+
+    const tr = document.createElement('tr');
+    [
+      d.name,num(d.delivered),
+      pct(d.opens,d.delivered),
+      pct(d.clicks,d.delivered),
+      num(d.conversions),money(d.revenue)
+    ].forEach(value=>{
+      const td = document.createElement('td');
+      td.textContent = value;
+      tr.append(td);
+    });
+    el('report').append(tr);
+  });
+}
+
+el('campaign').addEventListener('change',render);
+
+el('export').addEventListener('click',()=>{
+  const rows = selected();
+  const keys = Object.keys(data[0]);
+  const quote = v => '"'+String(v).replace(/"/g,'""')+'"';
+  const csv = [
+    keys.join(','),
+    ...rows.map(row=>keys.map(k=>quote(row[k])).join(','))
+  ].join('\n');
+
+  const url = URL.createObjectURL(
+    new Blob([csv],{type:'text/csv;charset=utf-8'})
+  );
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'read-receipts-filtered.csv';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+
+function compare(){
+  const fields = ['aSize','aClicks','bSize','bClicks'];
+  const [na,xa,nb,xb] = fields.map(id=>el(id).valueAsNumber);
+  const output = el('experiment');
+
+  if(![na,xa,nb,xb].every(Number.isSafeInteger)||
+    na<=0||nb<=0||na>10000000||nb>10000000||
+    xa<0||xb<0||xa>na||xb>nb){
+    output.textContent = 'Enter valid whole-number counts. Clicks cannot exceed delivered emails.';
+    return;
+  }
+
+  const pa = xa/na;
+  const pb = xb/nb;
+  const pooled = (xa+xb)/(na+nb);
+  const difference = pb-pa;
+
+  const adequate = [
+    na*pooled,na*(1-pooled),
+    nb*pooled,nb*(1-pooled)
+  ].every(n=>n>=10);
+
+  output.replaceChildren();
+
+  const results = [
+    'Variant A click rate: '+pct(xa,na),
+    'Variant B click rate: '+pct(xb,nb),
+    'Absolute difference (B minus A): '+(difference*100).toFixed(2)+' percentage points',
+    'Relative lift of B: '+(pa ? (difference/pa*100).toFixed(2)+'%' : 'N/A')
+  ];
+
+  if(!adequate){
+    results.push('Insufficient expected counts for a reliable normal approximation.');
+  }else{
+    const se = Math.sqrt(pooled*(1-pooled)*(1/na+1/nb));
+    const z = difference/se;
+    results.push('Z-score: '+z.toFixed(3));
+    results.push(Math.abs(z)>=1.959964
+      ? 'Statistically significant at the 5% level: variant '+(z>0?'B':'A')+' has the higher click rate.'
+      : 'Not statistically significant at the 5% level. No conclusive winner.');
+  }
+
+  results.forEach(text=>{
+    const p = document.createElement('p');
+    p.textContent = text;
+    output.append(p);
+  });
+}
+
+el('compare').addEventListener('click',compare);
+render();
+compare();
+</script>
+</body>
+</html>

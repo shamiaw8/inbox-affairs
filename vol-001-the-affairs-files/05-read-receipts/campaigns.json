@@ -1,0 +1,46 @@
+[
+  {
+    "name": "game on.",
+    "category": "Sports",
+    "sent": 12000,
+    "delivered": 11760,
+    "opens": 4704,
+    "clicks": 588,
+    "conversions": 118,
+    "revenue": 5900,
+    "unsubscribes": 24
+  },
+  {
+    "name": "more than a crush.",
+    "category": "Membership",
+    "sent": 8500,
+    "delivered": 8330,
+    "opens": 3749,
+    "clicks": 500,
+    "conversions": 75,
+    "revenue": 18750,
+    "unsubscribes": 17
+  },
+  {
+    "name": "kiss & sell.",
+    "category": "Ecommerce",
+    "sent": 15000,
+    "delivered": 14700,
+    "opens": 6174,
+    "clicks": 882,
+    "conversions": 176,
+    "revenue": 7744,
+    "unsubscribes": 44
+  },
+  {
+    "name": "after hours.",
+    "category": "Entertainment",
+    "sent": 20000,
+    "delivered": 19600,
+    "opens": 8232,
+    "clicks": 1176,
+    "conversions": 235,
+    "revenue": 23500,
+    "unsubscribes": 39
+  }
+]
