@@ -1,0 +1,102 @@
+*{box-sizing:border-box}
+:root{
+  font-family:Arial,Helvetica,sans-serif;
+  color:#171717;
+  background:#f4f0e8;
+}
+body{margin:0}
+header{
+  padding:22px 6%;
+  border-bottom:2px solid;
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+}
+main{max-width:1400px;margin:auto;padding:36px 6%}
+.hero{padding:24px 0}
+.hero h1{
+  font-size:clamp(70px,14vw,160px);
+  line-height:.83;
+  letter-spacing:-.075em;
+  margin:28px 0;
+}
+.hero h1 span{color:#f33d86}
+.hero p{font-size:clamp(18px,3vw,28px)}
+.disclaimer{font-size:13px;border-left:4px solid;padding:12px}
+.metrics{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));
+  gap:16px;
+  margin:30px 0;
+}
+.metric{
+  border:2px solid;
+  padding:22px;
+  box-shadow:4px 4px #171717;
+}
+.metric strong{display:block;font-size:44px;margin-top:12px}
+.pink{background:#f33d86}
+.green{background:#a9bf55}
+.cream{background:#f5b9d0}
+.silver{background:#b9bbc2}
+.panel{
+  border:2px solid;
+  padding:clamp(16px,4vw,32px);
+  background:#fff;
+  margin:28px 0;
+}
+h2{font-size:30px;letter-spacing:-1px}
+h3{font-size:24px;margin:10px 0}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.formgrid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));
+  gap:18px;
+}
+label{font-size:14px;font-weight:bold;min-width:0}
+input,select{
+  display:block;
+  width:100%;
+  margin-top:8px;
+  padding:14px;
+  border:1px solid #171717;
+  border-radius:0;
+  background:#f4f0e8;
+  color:#171717;
+  font:inherit;
+}
+button{
+  background:#171717;
+  color:white;
+  padding:13px 20px;
+  border:2px solid #171717;
+  font:inherit;
+  cursor:pointer;
+}
+button:disabled{opacity:.5;cursor:wait}
+.secondary{background:#fff;color:#171717}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.campaign{
+  border-top:1px solid #171717;
+  padding:22px 0;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  flex-wrap:wrap;
+}
+.campaign p{margin:8px 0;color:#444448}
+.status{
+  display:inline-block;
+  padding:8px 12px;
+  font-size:12px;
+  border:1px solid;
+  text-transform:uppercase;
+}
+.planned{background:#f5b9d0}
+.in-progress{background:#a9bf55}
+.completed{background:#b9bbc2}
+.error{padding:16px;background:#751d30;color:white}
+:focus-visible{outline:3px solid #244ccb;outline-offset:4px}
+footer{padding:30px 6%;background:#171717;color:white;font-size:12px}
