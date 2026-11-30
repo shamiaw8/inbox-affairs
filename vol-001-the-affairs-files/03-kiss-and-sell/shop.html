@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bad Intentions | Demo Store</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f0e8;color:#171717;font-family:Arial,sans-serif}
+header,main,footer{padding:28px 6%}
+header{background:#f33d86;border-bottom:2px solid}
+h1{font-size:clamp(55px,12vw,150px);line-height:.85;letter-spacing:-.06em;margin:25px 0}
+h2{font-size:30px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:20px}
+.card{border:2px solid;padding:20px;background:white;box-shadow:5px 5px #171717}
+.swatch{height:160px;border:1px solid}
+button{background:#171717;color:white;border:0;padding:14px;font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.panel{border:2px solid;padding:24px;margin:30px 0}
+label{display:block;margin:12px 0}
+select{padding:12px;font:inherit;max-width:100%}
+a{color:#751d30}
+:focus-visible{outline:3px solid #244ccb;outline-offset:4px}
+</style>
+</head>
+<body>
+<header>
+<small>INBOX AFFAIRS. / CASE STUDY 003</small>
+<h1>bad<br>intentions.</h1>
+<p>Good gloss. Bad intentions. Absolutely no regrets.</p>
+</header>
+<main>
+<p>Fictional storefront. All purchases and campaign events are simulated.</p>
+<h2>Pick your poison.</h2>
+<div class="grid" id="products"></div>
+
+<section class="panel">
+<h2>Your bag.</h2>
+<div id="cart" aria-live="polite"></div>
+<h3 id="total"></h3>
+<button id="checkout">Simulate checkout</button>
+<button id="clear">Clear bag</button>
+<p id="status" role="status"></p>
+</section>
+
+<section class="panel">
+<h2>Behind the campaign.</h2>
+<p>Simulate an abandoned-cart journey using the current bag and marketing consent.</p>
+<label><input type="checkbox" id="consent" checked> Marketing consent granted</label>
+<label for="behavior">Customer behavior</label>
+<select id="behavior">
+<option value="none">No purchase</option>
+<option value="first">Purchased after first reminder</option>
+<option value="second">Purchased after second reminder</option>
+</select>
+<p><button id="simulate">Simulate automation</button></p>
+<div id="journey" aria-live="polite"></div>
+</section>
+
+<section class="panel">
+<h2>Campaign measurement.</h2>
+<p>Primary KPI: recovered carts / eligible abandoned carts.</p>
+<p>Secondary KPIs: unique click rate, attributed revenue and unsubscribe rate.</p>
+<p>Attribution requires a defined conversion window and deduplicated purchase events. No real campaign results are claimed.</p>
+</section>
+</main>
+<footer>
+<a href="email.html">Launch email</a> |
+<a href="abandoned-cart.html">Cart reminder email</a> |
+<a href="../../index.html">Back to portfolio</a>
+</footer>
+<script>
+const products = [
+  {id:1,name:'red flag.',shade:'Black cherry',color:'#751d30',price:2200},
+  {id:2,name:'bad habit.',shade:'Hot pink',color:'#f33d86',price:2200},
+  {id:3,name:'situationship.',shade:'Caramel nude',color:'#c68b70',price:2200}
+];
+
+const cart = new Map();
+let purchased = false;
+const money = cents => '$' + (cents / 100).toFixed(2);
+const el = id => document.getElementById(id);
+
+function total(){
+  return products.reduce((sum,p) =>
+    sum + p.price * (cart.get(p.id) || 0),0);
+}
+
+products.forEach(p => {
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `<div class="swatch" style="background:${p.color}"></div>
+  <h2>${p.name}</h2><p>${p.shade} / ${money(p.price)}</p>`;
+  const button = document.createElement('button');
+  button.textContent = 'Add to bag';
+  button.setAttribute('aria-label','Add '+p.name+' to bag');
+  button.addEventListener('click',()=>{
+    purchased = false;
+    cart.set(p.id,(cart.get(p.id)||0)+1);
+    el('status').textContent = '';
+    renderCart();
+  });
+  card.append(button);
+  el('products').append(card);
+});
+
+function renderCart(){
+  el('cart').replaceChildren();
+  el('journey').replaceChildren();
+
+  products.forEach(p=>{
+    const qty = cart.get(p.id)||0;
+    if(!qty) return;
+    const row = document.createElement('p');
+    row.textContent = p.name+' x '+qty+' — '+money(p.price*qty)+' ';
+    const remove = document.createElement('button');
+    remove.textContent = 'Remove one';
+    remove.setAttribute('aria-label','Remove one '+p.name);
+    remove.addEventListener('click',()=>{
+      if(qty===1) cart.delete(p.id);
+      else cart.set(p.id,qty-1);
+      renderCart();
+    });
+    row.append(remove);
+    el('cart').append(row);
+  });
+
+  if(!cart.size) el('cart').textContent = 'Your bag is empty.';
+  el('total').textContent = 'Subtotal: '+money(total());
+  el('checkout').disabled = !cart.size;
+}
+
+el('checkout').addEventListener('click',()=>{
+  if(!cart.size) return;
+  const amount = total();
+  purchased = true;
+  cart.clear();
+  renderCart();
+  el('status').textContent =
+    'Demo purchase complete: '+money(amount)+'. No payment collected.';
+});
+
+el('clear').addEventListener('click',()=>{
+  cart.clear();
+  purchased = false;
+  el('status').textContent = '';
+  renderCart();
+});
+
+function step(text){
+  const p = document.createElement('p');
+  p.textContent = text;
+  el('journey').append(p);
+}
+
+el('simulate').addEventListener('click',()=>{
+  el('journey').replaceChildren();
+
+  if(!el('consent').checked){
+    step('Suppressed: no marketing consent.');
+    return;
+  }
+
+  if(purchased){
+    step('Purchase detected. Suppress cart reminders.');
+    return;
+  }
+
+  if(!cart.size){
+    step('No eligible abandoned cart.');
+    return;
+  }
+
+  const items = products.filter(p=>cart.has(p.id))
+    .map(p=>p.name).join(', ');
+  const behavior = el('behavior').value;
+
+  step('Hour 1: send personalized reminder featuring '+items);
+  step('Cart value: '+money(total()));
+
+  if(behavior==='first'){
+    step('Purchase detected. Simulated recovered revenue: '+money(total()));
+    step('Exit journey. Suppress remaining reminders.');
+    return;
+  }
+
+  step('Hour 24: send final cart reminder.');
+
+  if(behavior==='second'){
+    step('Purchase detected. Simulated recovered revenue: '+money(total()));
+    step('Exit journey.');
+  }else{
+    step('No purchase. End journey after two reminders.');
+    step('Simulated recovered revenue: $0.00');
+  }
+});
+
+renderCart();
+</script>
+</body>
+</html>

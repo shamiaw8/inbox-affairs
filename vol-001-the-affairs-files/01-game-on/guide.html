@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game day guide | Inbox Affairs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#171717;color:#f4f0e8;font-family:Arial,sans-serif}
+header,main,footer{padding:30px 7%}
+header{border-bottom:1px solid #777}
+.hero{background:#751d30;padding:50px 7%}
+h1{font-size:clamp(48px,10vw,120px);line-height:.9;letter-spacing:-3px;margin:20px 0}
+h2{font-size:30px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px}
+.card{border:1px solid #777;padding:24px}
+.number{font-size:42px;color:#f33d86;font-weight:bold}
+label{display:flex;align-items:center;gap:12px;padding:12px 0}
+input{width:22px;height:22px;accent-color:#f33d86}
+a{color:#f4f0e8}
+button{background:#f4f0e8;color:#171717;border:0;padding:14px;font-weight:bold;cursor:pointer}
+:focus-visible{outline:3px solid #f33d86;outline-offset:4px}
+</style>
+</head>
+<body>
+<header><strong>GAME ON. / INBOX AFFAIRS.</strong></header>
+<section class="hero">
+<small>THE FAN EXPERIENCE / 001</small>
+<h1>YOUR GAME.<br>YOUR DAY.</h1>
+<p>The essentials for a smoother game day experience.</p>
+</section>
+<main>
+<div class="grid">
+<section class="card">
+<span class="number">01</span>
+<h2>Plan your arrival.</h2>
+<p>Review your venue's official parking, transportation and entry information before leaving home.</p>
+</section>
+<section class="card">
+<span class="number">02</span>
+<h2>Get game-day ready.</h2>
+<p>Check official bag policies, mobile ticket requirements and weather conditions.</p>
+</section>
+<section class="card">
+<span class="number">03</span>
+<h2>Follow the action.</h2>
+<p>Use official team channels for live updates and postgame coverage.</p>
+</section>
+</div>
+
+<section>
+<h2>Your personal game day checklist.</h2>
+<p id="progress" aria-live="polite">0 of 5 essentials ready.</p>
+<div id="checklist">
+<label><input type="checkbox"> Mobile tickets ready</label>
+<label><input type="checkbox"> Transportation planned</label>
+<label><input type="checkbox"> Venue policies reviewed</label>
+<label><input type="checkbox"> Phone charged</label>
+<label><input type="checkbox"> Weather checked</label>
+</div>
+<button id="reset">Reset checklist</button>
+</section>
+</main>
+<footer>
+<p>Independent portfolio demonstration. No team affiliation.</p>
+<a href="email.html">Back to email preview</a>
+<br><br>
+<a href="../../index.html">Back to Inbox Affairs</a>
+</footer>
+<script>
+const boxes = document.querySelectorAll('#checklist input');
+const progress = document.getElementById('progress');
+
+function updateProgress() {
+  const completed = [...boxes].filter(box => box.checked).length;
+  progress.textContent = completed + ' of ' + boxes.length + ' essentials ready.';
+}
+
+boxes.forEach(box => box.addEventListener('change', updateProgress));
+
+document.getElementById('reset').addEventListener('click', () => {
+  boxes.forEach(box => box.checked = false);
+  updateProgress();
+});
+</script>
+</body>
+</html>

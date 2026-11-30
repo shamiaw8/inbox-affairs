@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>After Hours | Event Communications</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101010;color:#f4f0e8;font-family:Arial,sans-serif}
+header,main,footer{padding:30px 6%}
+header{background:#244ccb}
+h1{font-size:clamp(60px,14vw,150px);line-height:.85;letter-spacing:-.06em;margin:25px 0}
+h2{font-size:28px}
+p{line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px}
+.panel{border:1px solid #777;padding:24px;background:#191919}
+label{display:block;margin:14px 0}
+input[type=checkbox]{accent-color:#f33d86;width:20px;height:20px;vertical-align:middle}
+select,button{font:inherit;padding:14px}
+select{width:100%;background:#f4f0e8;color:#171717}
+button{background:#f33d86;color:#171717;font-weight:bold;border:0;cursor:pointer}
+.message{padding:20px;margin:16px 0;border-left:5px solid #f33d86;background:#292929}
+.channel{color:#f5b9d0;font-size:12px;letter-spacing:2px;font-weight:bold}
+a{color:#f5b9d0}
+:focus-visible{outline:3px solid #f5b9d0;outline-offset:4px}
+</style>
+</head>
+<body>
+<header>
+<small>INBOX AFFAIRS. / CASE STUDY 004</small>
+<h1>after<br><span style="color:#f5b9d0">hours.</span></h1>
+<p>One event. Multiple channels. One connected experience.</p>
+</header>
+<main>
+<h2>The communications control room.</h2>
+<p>Change the attendee profile and event timing to preview eligible marketing communications.</p>
+
+<div class="grid">
+<section class="panel">
+<h2>Attendee profile</h2>
+<form id="profile">
+
+<label for="ticket">Ticket status</label>
+<select id="ticket">
+<option value="no">No ticket</option>
+<option value="yes">Ticket holder</option>
+</select>
+
+<h3>Channel permissions</h3>
+<label><input type="checkbox" id="email" checked> Email marketing</label>
+<label><input type="checkbox" id="sms" checked> SMS marketing</label>
+<label><input type="checkbox" id="push" checked> App push notifications</label>
+
+<label for="timing">Event timing</label>
+<select id="timing">
+<option value="14">14 days before</option>
+<option value="3">3 days before</option>
+<option value="1">24 hours before</option>
+<option value="0">2 hours before</option>
+<option value="-1">After the event</option>
+</select>
+
+<p><button type="submit">Preview communications</button></p>
+</form>
+</section>
+
+<section class="panel">
+<h2>Message queue</h2>
+<p id="count" role="status"></p>
+<div id="messages" aria-live="polite"></div>
+</section>
+</div>
+
+<section class="panel" style="margin-top:24px">
+<h2>Campaign measurement</h2>
+<p><strong>Acquisition:</strong> ticket conversion rate among eligible recipients.</p>
+<p><strong>Engagement:</strong> email clicks, SMS link clicks and push opens, measured separately by channel.</p>
+<p><strong>Retention:</strong> post-event survey completion and repeat attendance.</p>
+<p><strong>Production safeguards:</strong> channel-specific consent, quiet hours, event cancellation handling, duplicate-send prevention and frequency caps.</p>
+</section>
+
+<p>This is a fictional event and browser-based simulation. No messages are transmitted and no personal data is collected.</p>
+</main>
+<footer>
+<a href="email.html">View announcement email</a>
+<br><br>
+<a href="../../index.html">Back to Inbox Affairs</a>
+</footer>
+
+<script>
+const el = id => document.getElementById(id);
+
+const campaigns = [
+  {
+    time:'14', ticket:'no', channel:'email',
+    title:'Your night starts here.',
+    copy:'Discover the After Hours live experience.',
+    purpose:'Ticket acquisition'
+  },
+  {
+    time:'14', ticket:'yes', channel:'email',
+    title:'You are on the list.',
+    copy:'Get excited for your upcoming live experience.',
+    purpose:'Attendee engagement'
+  },
+  {
+    time:'3', ticket:'yes', channel:'email',
+    title:'Before the lights go down.',
+    copy:'Review official venue policies and plan your arrival.',
+    purpose:'Event preparation'
+  },
+  {
+    time:'1', ticket:'yes', channel:'sms',
+    title:'Tomorrow is your night.',
+    copy:'After Hours is almost here. Review your event guide before heading out.',
+    purpose:'Arrival reminder'
+  },
+  {
+    time:'0', ticket:'yes', channel:'push',
+    title:'Almost showtime.',
+    copy:'Open your event guide and get ready for tonight.',
+    purpose:'Event readiness'
+  },
+  {
+    time:'-1', ticket:'yes', channel:'email',
+    title:'Still thinking about last night?',
+    copy:'Tell us about your experience in a post-event survey.',
+    purpose:'Feedback and retention'
+  }
+];
+
+function simulate(event){
+  if(event) event.preventDefault();
+
+  const ticket = el('ticket').value;
+  const timing = el('timing').value;
+  const output = el('messages');
+  output.replaceChildren();
+
+  const eligible = campaigns.filter(c =>
+    c.time === timing &&
+    c.ticket === ticket &&
+    el(c.channel).checked
+  );
+
+  el('count').textContent =
+    eligible.length + ' eligible marketing message(s).';
+
+  if(!eligible.length){
+    const p = document.createElement('p');
+    p.textContent = 'No eligible messages. Suppressed by ticket status, event timing or channel permissions.';
+    output.append(p);
+    return;
+  }
+
+  eligible.forEach(c => {
+    const card = document.createElement('article');
+    card.className = 'message';
+
+    const channel = document.createElement('p');
+    channel.className = 'channel';
+    channel.textContent = c.channel.toUpperCase();
+
+    const title = document.createElement('h3');
+    title.textContent = c.title;
+
+    const copy = document.createElement('p');
+    copy.textContent = c.copy;
+
+    const purpose = document.createElement('small');
+    purpose.textContent = 'Objective: '+c.purpose;
+
+    card.append(channel,title,copy,purpose);
+    output.append(card);
+  });
+}
+
+el('profile').addEventListener('submit',simulate);
+simulate();
+</script>
+</body>
+</html>
