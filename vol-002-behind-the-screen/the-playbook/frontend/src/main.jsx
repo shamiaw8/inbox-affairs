@@ -1,3 +1,4 @@
+import WarRoom from './WarRoom.jsx';
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
@@ -282,4 +283,41 @@ function App() {
   );
 }
 
-createRoot(document.getElementById('root')).render(<App/>);
+
+function Workspace() {
+  const [page, setPage] = useState(
+    window.location.hash === '#war-room'
+      ? 'war-room' : 'playbook'
+  );
+
+  useEffect(() => {
+    function navigate() {
+      setPage(window.location.hash === '#war-room'
+        ? 'war-room' : 'playbook');
+    }
+
+    window.addEventListener('hashchange', navigate);
+    return () => window.removeEventListener(
+      'hashchange', navigate
+    );
+  }, []);
+
+  return (
+    <>
+      <nav className="module-nav" aria-label="Workspace modules">
+        <a href="#playbook"
+          aria-current={page === 'playbook' ? 'page' : undefined}>
+          001 / the playbook.
+        </a>
+        <a href="#war-room"
+          aria-current={page === 'war-room' ? 'page' : undefined}>
+          002 / the war room.
+        </a>
+      </nav>
+      {page === 'war-room' ? <WarRoom/> : <App/>}
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')).render(<Workspace/>);
+

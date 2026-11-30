@@ -82,6 +82,7 @@ def initialize():
 @asynccontextmanager
 async def lifespan(app):
     initialize()
+    initialize_operations()
     yield
 
 app = FastAPI(
@@ -198,3 +199,7 @@ def stats():
             FROM campaigns
         """).fetchone()
         return dict(row)
+
+
+from .operations import router as operations_router, initialize_operations
+app.include_router(operations_router)
