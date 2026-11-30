@@ -203,3 +203,7 @@ def stats():
 
 from .operations import router as operations_router, initialize_operations
 app.include_router(operations_router)
+
+
+from .analytics import router as analytics_router
+app.include_router(analytics_router)

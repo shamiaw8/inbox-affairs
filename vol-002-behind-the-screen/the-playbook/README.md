@@ -92,3 +92,39 @@ automated API testing and Git-based version control.
 
 No affiliation with any professional sports organization
 is claimed.
+
+
+## Integrated workspace modules
+
+### 001 - The Playbook
+
+Campaign management with persistent CRUD operations.
+
+### 002 - The War Room
+
+Event operations, employee assignments, task tracking
+and relational database management.
+
+Technical documentation: [War Room](docs/war-room.md)
+
+### 003 - The Data Affair
+
+SQL-powered business intelligence, deadline analysis,
+department reporting and CSV exports.
+
+Technical documentation: [Data Affair](docs/data-affair.md)
+
+## Full regression suite
+
+    python -m pytest backend/ -v
+
+46 automated backend tests are defined across the
+three integrated modules.
+
+## Frontend build
+
+    cd frontend
+    npm run build
+
+The frontend development server proxies API requests
+to the FastAPI backend on port 8001.

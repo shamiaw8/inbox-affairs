@@ -1,3 +1,4 @@
+import DataAffair from './DataAffair.jsx';
 import WarRoom from './WarRoom.jsx';
 import React, { useState, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -284,16 +285,20 @@ function App() {
 }
 
 
+
 function Workspace() {
-  const [page, setPage] = useState(
-    window.location.hash === '#war-room'
-      ? 'war-room' : 'playbook'
-  );
+  function currentPage() {
+    const hash = window.location.hash.slice(1);
+    return ['playbook','war-room','data-affair'].includes(hash)
+      ? hash : 'playbook';
+  }
+
+  const [page, setPage] = useState(currentPage);
 
   useEffect(() => {
     function navigate() {
-      setPage(window.location.hash === '#war-room'
-        ? 'war-room' : 'playbook');
+      setPage(currentPage());
+      window.scrollTo(0, 0);
     }
 
     window.addEventListener('hashchange', navigate);
@@ -305,16 +310,20 @@ function Workspace() {
   return (
     <>
       <nav className="module-nav" aria-label="Workspace modules">
-        <a href="#playbook"
-          aria-current={page === 'playbook' ? 'page' : undefined}>
-          001 / the playbook.
-        </a>
-        <a href="#war-room"
-          aria-current={page === 'war-room' ? 'page' : undefined}>
-          002 / the war room.
-        </a>
+        {[
+          ['playbook','001 / the playbook.'],
+          ['war-room','002 / the war room.'],
+          ['data-affair','003 / the data affair.']
+        ].map(([key,label]) => (
+          <a key={key} href={'#' + key}
+            aria-current={page === key ? 'page' : undefined}>
+            {label}
+          </a>
+        ))}
       </nav>
-      {page === 'war-room' ? <WarRoom/> : <App/>}
+
+      {page === 'data-affair' ? <DataAffair/> :
+       page === 'war-room' ? <WarRoom/> : <App/>}
     </>
   );
 }
