@@ -207,3 +207,40 @@ app.include_router(operations_router)
 
 from .analytics import router as analytics_router
 app.include_router(analytics_router)
+
+
+# Production frontend configuration
+
+from fastapi import Request
+from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
+
+@app.middleware("http")
+async def protect_public_demo(request: Request, call_next):
+    if (
+        os.getenv("PUBLIC_DEMO") == "1"
+        and request.method not in {"GET", "HEAD", "OPTIONS"}
+    ):
+        return JSONResponse(
+            status_code=403,
+            content={
+                "detail": (
+                    "Public portfolio demo is read-only. "
+                    "Run locally to test editing features."
+                )
+            }
+        )
+
+    return await call_next(request)
+
+FRONTEND_DIST = (
+    Path(__file__).resolve().parent.parent
+    / "frontend" / "dist"
+)
+
+if FRONTEND_DIST.is_dir():
+    app.mount(
+        "/",
+        StaticFiles(directory=FRONTEND_DIST, html=True),
+        name="frontend"
+    )

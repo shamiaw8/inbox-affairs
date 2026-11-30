@@ -309,6 +309,16 @@ function Workspace() {
 
   return (
     <>
+      {import.meta.env.VITE_PUBLIC_DEMO === '1' && (
+        <div style={{
+          padding: '14px 6%',
+          background: '#a9bf55',
+          color: '#171717'
+        }}>
+          Public read-only demo. Editing features are
+          available when running the source code locally.
+        </div>
+      )}
       <nav className="module-nav" aria-label="Workspace modules">
         {[
           ['playbook','001 / the playbook.'],
